@@ -249,6 +249,81 @@ export class PipedriveClient {
     }
   }
 
+  // Generic POST method for creating resources
+  async post<T>(path: string, data: any): Promise<PipedriveResponse<T>> {
+    return this.handleRequest<T>(
+      this.client.post(path, data)
+    );
+  }
+
+  // Generic PUT method for updating resources
+  async put<T>(path: string, data: any): Promise<PipedriveResponse<T>> {
+    return this.handleRequest<T>(
+      this.client.put(path, data)
+    );
+  }
+
+  // Generic DELETE method for removing resources
+  async delete<T>(path: string): Promise<PipedriveResponse<T>> {
+    return this.handleRequest<T>(
+      this.client.delete(path)
+    );
+  }
+
+  // Batch request method for multiple operations
+  async batchRequest<T>(requests: Array<{
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+    path: string;
+    data?: any;
+  }>): Promise<PipedriveResponse<T[]>> {
+    try {
+      const promises = requests.map(req => {
+        switch (req.method) {
+          case 'GET':
+            return this.client.get(req.path);
+          case 'POST':
+            return this.client.post(req.path, req.data);
+          case 'PUT':
+            return this.client.put(req.path, req.data);
+          case 'DELETE':
+            return this.client.delete(req.path);
+          default:
+            throw new Error(`Unsupported method: ${req.method}`);
+        }
+      });
+
+      const responses = await Promise.allSettled(promises);
+      const results: T[] = [];
+      const errors: string[] = [];
+
+      responses.forEach((response, index) => {
+        if (response.status === 'fulfilled') {
+          results.push(response.value.data?.data);
+        } else {
+          errors.push(`Request ${index + 1} failed: ${response.reason.message}`);
+        }
+      });
+
+      return {
+        success: errors.length === 0,
+        data: results,
+        error: errors.length > 0 ? errors.join('; ') : undefined,
+      };
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        return {
+          success: false,
+          error: error.message,
+          error_info: error.response?.data?.error || error.response?.statusText,
+        };
+      }
+      return {
+        success: false,
+        error: 'An unexpected error occurred during batch request',
+      };
+    }
+  }
+
   async getDeals(params?: {
     start?: number;
     limit?: number;
@@ -774,5 +849,252 @@ export class PipedriveClient {
         data: null
       };
     }
+  }
+
+  // ===== Write Operations for Deals =====
+
+  async createDeal(data: any): Promise<PipedriveResponse<Deal>> {
+    return this.post<Deal>('/deals', data);
+  }
+
+  async updateDeal(id: number, data: any): Promise<PipedriveResponse<Deal>> {
+    return this.put<Deal>(`/deals/${id}`, data);
+  }
+
+  async deleteDeal(id: number): Promise<PipedriveResponse<Deal>> {
+    return this.delete<Deal>(`/deals/${id}`);
+  }
+
+  async batchCreateDeals(deals: any[]): Promise<PipedriveResponse<Deal[]>> {
+    const requests = deals.map(deal => ({
+      method: 'POST' as const,
+      path: '/deals',
+      data: deal,
+    }));
+    return this.batchRequest<Deal>(requests);
+  }
+
+  async batchUpdateDeals(deals: Array<{ id: number; [key: string]: any }>): Promise<PipedriveResponse<Deal[]>> {
+    const requests = deals.map(deal => {
+      const { id, ...updateData } = deal;
+      return {
+        method: 'PUT' as const,
+        path: `/deals/${id}`,
+        data: updateData,
+      };
+    });
+    return this.batchRequest<Deal>(requests);
+  }
+
+  async batchDeleteDeals(ids: number[]): Promise<PipedriveResponse<Deal[]>> {
+    const requests = ids.map(id => ({
+      method: 'DELETE' as const,
+      path: `/deals/${id}`,
+    }));
+    return this.batchRequest<Deal>(requests);
+  }
+
+  // ===== Write Operations for Persons =====
+
+  async createPerson(data: any): Promise<PipedriveResponse<Person>> {
+    return this.post<Person>('/persons', data);
+  }
+
+  async updatePerson(id: number, data: any): Promise<PipedriveResponse<Person>> {
+    return this.put<Person>(`/persons/${id}`, data);
+  }
+
+  async deletePerson(id: number): Promise<PipedriveResponse<Person>> {
+    return this.delete<Person>(`/persons/${id}`);
+  }
+
+  async batchCreatePersons(persons: any[]): Promise<PipedriveResponse<Person[]>> {
+    const requests = persons.map(person => ({
+      method: 'POST' as const,
+      path: '/persons',
+      data: person,
+    }));
+    return this.batchRequest<Person>(requests);
+  }
+
+  async batchUpdatePersons(persons: Array<{ id: number; [key: string]: any }>): Promise<PipedriveResponse<Person[]>> {
+    const requests = persons.map(person => {
+      const { id, ...updateData } = person;
+      return {
+        method: 'PUT' as const,
+        path: `/persons/${id}`,
+        data: updateData,
+      };
+    });
+    return this.batchRequest<Person>(requests);
+  }
+
+  async batchDeletePersons(ids: number[]): Promise<PipedriveResponse<Person[]>> {
+    const requests = ids.map(id => ({
+      method: 'DELETE' as const,
+      path: `/persons/${id}`,
+    }));
+    return this.batchRequest<Person>(requests);
+  }
+
+  // ===== Write Operations for Organizations =====
+
+  async createOrganization(data: any): Promise<PipedriveResponse<Organization>> {
+    return this.post<Organization>('/organizations', data);
+  }
+
+  async updateOrganization(id: number, data: any): Promise<PipedriveResponse<Organization>> {
+    return this.put<Organization>(`/organizations/${id}`, data);
+  }
+
+  async deleteOrganization(id: number): Promise<PipedriveResponse<Organization>> {
+    return this.delete<Organization>(`/organizations/${id}`);
+  }
+
+  async batchCreateOrganizations(organizations: any[]): Promise<PipedriveResponse<Organization[]>> {
+    const requests = organizations.map(org => ({
+      method: 'POST' as const,
+      path: '/organizations',
+      data: org,
+    }));
+    return this.batchRequest<Organization>(requests);
+  }
+
+  async batchUpdateOrganizations(organizations: Array<{ id: number; [key: string]: any }>): Promise<PipedriveResponse<Organization[]>> {
+    const requests = organizations.map(org => {
+      const { id, ...updateData } = org;
+      return {
+        method: 'PUT' as const,
+        path: `/organizations/${id}`,
+        data: updateData,
+      };
+    });
+    return this.batchRequest<Organization>(requests);
+  }
+
+  async batchDeleteOrganizations(ids: number[]): Promise<PipedriveResponse<Organization[]>> {
+    const requests = ids.map(id => ({
+      method: 'DELETE' as const,
+      path: `/organizations/${id}`,
+    }));
+    return this.batchRequest<Organization>(requests);
+  }
+
+  // ===== Write Operations for Activities =====
+
+  async createActivity(data: any): Promise<PipedriveResponse<Activity>> {
+    return this.post<Activity>('/activities', data);
+  }
+
+  async updateActivity(id: number, data: any): Promise<PipedriveResponse<Activity>> {
+    return this.put<Activity>(`/activities/${id}`, data);
+  }
+
+  async deleteActivity(id: number): Promise<PipedriveResponse<Activity>> {
+    return this.delete<Activity>(`/activities/${id}`);
+  }
+
+  async markActivityDone(id: number): Promise<PipedriveResponse<Activity>> {
+    return this.put<Activity>(`/activities/${id}`, { done: 1 });
+  }
+
+  async batchCreateActivities(activities: any[]): Promise<PipedriveResponse<Activity[]>> {
+    const requests = activities.map(activity => ({
+      method: 'POST' as const,
+      path: '/activities',
+      data: activity,
+    }));
+    return this.batchRequest<Activity>(requests);
+  }
+
+  async batchUpdateActivities(activities: Array<{ id: number; [key: string]: any }>): Promise<PipedriveResponse<Activity[]>> {
+    const requests = activities.map(activity => {
+      const { id, ...updateData } = activity;
+      return {
+        method: 'PUT' as const,
+        path: `/activities/${id}`,
+        data: updateData,
+      };
+    });
+    return this.batchRequest<Activity>(requests);
+  }
+
+  async batchDeleteActivities(ids: number[]): Promise<PipedriveResponse<Activity[]>> {
+    const requests = ids.map(id => ({
+      method: 'DELETE' as const,
+      path: `/activities/${id}`,
+    }));
+    return this.batchRequest<Activity>(requests);
+  }
+
+  // ===== Write Operations for Notes =====
+
+  async createNote(data: any): Promise<PipedriveResponse<Note>> {
+    return this.post<Note>('/notes', data);
+  }
+
+  async updateNote(id: number, data: any): Promise<PipedriveResponse<Note>> {
+    return this.put<Note>(`/notes/${id}`, data);
+  }
+
+  async deleteNote(id: number): Promise<PipedriveResponse<Note>> {
+    return this.delete<Note>(`/notes/${id}`);
+  }
+
+  async batchCreateNotes(notes: any[]): Promise<PipedriveResponse<Note[]>> {
+    const requests = notes.map(note => ({
+      method: 'POST' as const,
+      path: '/notes',
+      data: note,
+    }));
+    return this.batchRequest<Note>(requests);
+  }
+
+  async batchUpdateNotes(notes: Array<{ id: number; [key: string]: any }>): Promise<PipedriveResponse<Note[]>> {
+    const requests = notes.map(note => {
+      const { id, ...updateData } = note;
+      return {
+        method: 'PUT' as const,
+        path: `/notes/${id}`,
+        data: updateData,
+      };
+    });
+    return this.batchRequest<Note>(requests);
+  }
+
+  async batchDeleteNotes(ids: number[]): Promise<PipedriveResponse<Note[]>> {
+    const requests = ids.map(id => ({
+      method: 'DELETE' as const,
+      path: `/notes/${id}`,
+    }));
+    return this.batchRequest<Note>(requests);
+  }
+
+  // ===== Write Operations for Pipelines =====
+
+  async createPipeline(data: any): Promise<PipedriveResponse<Pipeline>> {
+    return this.post<Pipeline>('/pipelines', data);
+  }
+
+  async updatePipeline(id: number, data: any): Promise<PipedriveResponse<Pipeline>> {
+    return this.put<Pipeline>(`/pipelines/${id}`, data);
+  }
+
+  async deletePipeline(id: number): Promise<PipedriveResponse<Pipeline>> {
+    return this.delete<Pipeline>(`/pipelines/${id}`);
+  }
+
+  // ===== Write Operations for Stages =====
+
+  async createStage(data: any): Promise<PipedriveResponse<Stage>> {
+    return this.post<Stage>('/stages', data);
+  }
+
+  async updateStage(id: number, data: any): Promise<PipedriveResponse<Stage>> {
+    return this.put<Stage>(`/stages/${id}`, data);
+  }
+
+  async deleteStage(id: number): Promise<PipedriveResponse<Stage>> {
+    return this.delete<Stage>(`/stages/${id}`);
   }
 }
