@@ -74,4 +74,153 @@ export const organizationTools: Tool[] = [
       required: ['term'],
     },
   },
+  {
+    name: 'create_organization',
+    description: 'Create a new organization in Pipedrive',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: {
+          type: 'string',
+          description: 'Organization name (required)',
+        },
+        owner_id: {
+          type: 'number',
+          description: 'User ID who will own the organization',
+        },
+        visible_to: {
+          type: 'string',
+          enum: ['1', '3', '5', '7'],
+          description: 'Visibility: 1=Owner & followers, 3=Entire company',
+        },
+        address: {
+          type: 'string',
+          description: 'Organization address',
+        },
+      },
+      required: ['name'],
+    },
+  },
+  {
+    name: 'update_organization',
+    description: 'Update an existing organization in Pipedrive',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'number',
+          description: 'Organization ID to update (required)',
+        },
+        name: {
+          type: 'string',
+          description: 'Organization name',
+        },
+        owner_id: {
+          type: 'number',
+          description: 'User ID who will own the organization',
+        },
+        visible_to: {
+          type: 'string',
+          enum: ['1', '3', '5', '7'],
+          description: 'Visibility setting',
+        },
+        address: {
+          type: 'string',
+          description: 'Organization address',
+        },
+      },
+      required: ['id'],
+    },
+  },
+  {
+    name: 'delete_organization',
+    description: 'Delete an organization from Pipedrive',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'number',
+          description: 'Organization ID to delete (required)',
+        },
+      },
+      required: ['id'],
+    },
+  },
+  {
+    name: 'batch_create_organizations',
+    description: 'Create multiple organizations in a single batch operation',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        organizations: {
+          type: 'array',
+          description: 'Array of organization objects to create',
+          items: {
+            type: 'object',
+            properties: {
+              name: {
+                type: 'string',
+                description: 'Organization name (required)',
+              },
+              owner_id: {
+                type: 'number',
+                description: 'User ID',
+              },
+              address: {
+                type: 'string',
+                description: 'Address',
+              },
+            },
+            required: ['name'],
+          },
+        },
+      },
+      required: ['organizations'],
+    },
+  },
+  {
+    name: 'batch_update_organizations',
+    description: 'Update multiple organizations in a single batch operation',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        organizations: {
+          type: 'array',
+          description: 'Array of organization objects to update (each must include id)',
+          items: {
+            type: 'object',
+            properties: {
+              id: {
+                type: 'number',
+                description: 'Organization ID (required)',
+              },
+              name: {
+                type: 'string',
+                description: 'Organization name',
+              },
+            },
+            required: ['id'],
+          },
+        },
+      },
+      required: ['organizations'],
+    },
+  },
+  {
+    name: 'batch_delete_organizations',
+    description: 'Delete multiple organizations in a single batch operation',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ids: {
+          type: 'array',
+          description: 'Array of organization IDs to delete',
+          items: {
+            type: 'number',
+          },
+        },
+      },
+      required: ['ids'],
+    },
+  },
 ];

@@ -282,7 +282,229 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const withContext = addDateContextToResponse(result);
         return { content: [{ type: 'text', text: JSON.stringify(withContext, null, 2) }] };
       }
-      
+
+      // ===== Deal Write Operations =====
+      case 'create_deal': {
+        const result = await client.createDeal(args);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'update_deal': {
+        const { id, ...data } = args as any;
+        const result = await client.updateDeal(id, data);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'delete_deal': {
+        const { id } = args as { id: number };
+        const result = await client.deleteDeal(id);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_create_deals': {
+        const { deals } = args as { deals: any[] };
+        const result = await client.batchCreateDeals(deals);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_update_deals': {
+        const { deals } = args as { deals: any[] };
+        const result = await client.batchUpdateDeals(deals);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_delete_deals': {
+        const { ids } = args as { ids: number[] };
+        const result = await client.batchDeleteDeals(ids);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      // ===== Person Write Operations =====
+      case 'create_person': {
+        const result = await client.createPerson(args);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'update_person': {
+        const { id, ...data } = args as any;
+        const result = await client.updatePerson(id, data);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'delete_person': {
+        const { id } = args as { id: number };
+        const result = await client.deletePerson(id);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_create_persons': {
+        const { persons } = args as { persons: any[] };
+        const result = await client.batchCreatePersons(persons);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_update_persons': {
+        const { persons } = args as { persons: any[] };
+        const result = await client.batchUpdatePersons(persons);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_delete_persons': {
+        const { ids } = args as { ids: number[] };
+        const result = await client.batchDeletePersons(ids);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      // ===== Organization Write Operations =====
+      case 'create_organization': {
+        const result = await client.createOrganization(args);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'update_organization': {
+        const { id, ...data } = args as any;
+        const result = await client.updateOrganization(id, data);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'delete_organization': {
+        const { id } = args as { id: number };
+        const result = await client.deleteOrganization(id);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_create_organizations': {
+        const { organizations } = args as { organizations: any[] };
+        const result = await client.batchCreateOrganizations(organizations);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_update_organizations': {
+        const { organizations } = args as { organizations: any[] };
+        const result = await client.batchUpdateOrganizations(organizations);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_delete_organizations': {
+        const { ids } = args as { ids: number[] };
+        const result = await client.batchDeleteOrganizations(ids);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      // ===== Activity Write Operations =====
+      case 'create_activity': {
+        const result = await client.createActivity(args);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'update_activity': {
+        const { id, ...data } = args as any;
+        const result = await client.updateActivity(id, data);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'delete_activity': {
+        const { id } = args as { id: number };
+        const result = await client.deleteActivity(id);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'mark_activity_done': {
+        const { id } = args as { id: number };
+        const result = await client.markActivityDone(id);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_create_activities': {
+        const { activities } = args as { activities: any[] };
+        const result = await client.batchCreateActivities(activities);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_update_activities': {
+        const { activities } = args as { activities: any[] };
+        const result = await client.batchUpdateActivities(activities);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_delete_activities': {
+        const { ids } = args as { ids: number[] };
+        const result = await client.batchDeleteActivities(ids);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      // ===== Note Write Operations =====
+      case 'create_note': {
+        const result = await client.createNote(args);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'update_note': {
+        const { id, ...data } = args as any;
+        const result = await client.updateNote(id, data);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'delete_note': {
+        const { id } = args as { id: number };
+        const result = await client.deleteNote(id);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_create_notes': {
+        const { notes } = args as { notes: any[] };
+        const result = await client.batchCreateNotes(notes);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_update_notes': {
+        const { notes } = args as { notes: any[] };
+        const result = await client.batchUpdateNotes(notes);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'batch_delete_notes': {
+        const { ids } = args as { ids: number[] };
+        const result = await client.batchDeleteNotes(ids);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      // ===== Pipeline Write Operations =====
+      case 'create_pipeline': {
+        const result = await client.createPipeline(args);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'update_pipeline': {
+        const { id, ...data } = args as any;
+        const result = await client.updatePipeline(id, data);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'delete_pipeline': {
+        const { id } = args as { id: number };
+        const result = await client.deletePipeline(id);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      // ===== Stage Write Operations =====
+      case 'create_stage': {
+        const result = await client.createStage(args);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'update_stage': {
+        const { id, ...data } = args as any;
+        const result = await client.updateStage(id, data);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
+      case 'delete_stage': {
+        const { id } = args as { id: number };
+        const result = await client.deleteStage(id);
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+      }
+
       default:
         throw new Error(`Unknown tool: ${name}`);
     }
